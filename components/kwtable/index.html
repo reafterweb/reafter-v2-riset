@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#ffffff; --fg:#262730; --sec:#f0f2f6; --pri:#ff4b4b; --bd:rgba(128,128,128,.28); --mh:380px; }
+  html, body { margin:0; padding:0; background:transparent; font-family:"Source Sans Pro", -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-height:var(--mh); overflow:auto; border:1px solid var(--bd); border-radius:8px; background:var(--bg); }
+  table { border-collapse:collapse; width:100%; font-size:13px; color:var(--fg); }
+  th { position:sticky; top:0; z-index:1; background:var(--sec); text-align:left; padding:5px 8px;
+       font-weight:600; white-space:nowrap; cursor:pointer; user-select:none; }
+  th.num, td.num { text-align:right; }
+  td { padding:2px 8px; border-top:1px solid var(--bd); white-space:nowrap; }
+  td.kw { white-space:normal; word-break:break-word; min-width:120px; }
+  td.act { width:1%; white-space:nowrap; padding:1px 4px; }
+  tr.bl td.kw span { text-decoration:line-through; opacity:.55; }
+  button.ic { border:0; background:transparent; cursor:pointer; font-size:15px; line-height:1;
+              padding:4px 5px; border-radius:6px; color:inherit; }
+  button.ic:hover { background:var(--sec); }
+  button.ic.on { background:rgba(255,75,75,.15); }
+  button.ic.ok { background:rgba(0,170,90,.20); }
+  .empty { padding:10px; font-size:13px; color:var(--fg); opacity:.7; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+  const send = (type, data) => window.parent.postMessage(Object.assign({isStreamlitMessage: true, type: type}, data || {}), "*");
+  let sortCol = -1, sortAsc = true, lastArgs = null;
+
+  function copyText(text, btn) {
+    const done = () => { const old = btn.textContent; btn.textContent = "✅"; setTimeout(() => btn.textContent = old, 900); };
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+  }
+
+  function applyTheme(t) {
+    if (!t) return;
+    const r = document.documentElement.style;
+    if (t.backgroundColor) r.setProperty("--bg", t.backgroundColor);
+    if (t.textColor) r.setProperty("--fg", t.textColor);
+    if (t.secondaryBackgroundColor) r.setProperty("--sec", t.secondaryBackgroundColor);
+    if (t.primaryColor) r.setProperty("--pri", t.primaryColor);
+  }
+
+  function render(args) {
+    lastArgs = args;
+    const wrap = document.getElementById("wrap");
+    document.documentElement.style.setProperty("--mh", (args.max_height || 380) + "px");
+    wrap.innerHTML = "";
+    const cols = args.columns || [], aligns = args.aligns || [];
+    let rows = (args.rows || []).slice();
+
+    if (sortCol >= 0) {
+      rows.sort((a, b) => {
+        const x = sortCol === 0 ? a.kw : (a.cells[sortCol - 1] || {}).v;
+        const y = sortCol === 0 ? b.kw : (b.cells[sortCol - 1] || {}).v;
+        if (x === null || x === undefined) return 1;
+        if (y === null || y === undefined) return -1;
+        const c = (typeof x === "number" && typeof y === "number") ? x - y : String(x).localeCompare(String(y));
+        return sortAsc ? c : -c;
+      });
+    }
+
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    const mkTh = (label, idx, align) => {
+      const th = document.createElement("th");
+      th.textContent = label + (sortCol === idx ? (sortAsc ? " ▲" : " ▼") : "");
+      if (align === "num") th.className = "num";
+      th.onclick = () => { if (sortCol === idx) sortAsc = !sortAsc; else { sortCol = idx; sortAsc = (idx === 0); } render(lastArgs); };
+      return th;
+    };
+    hr.appendChild(mkTh("Keyword", 0, ""));
+    const thAct = document.createElement("th"); thAct.style.cursor = "default"; hr.appendChild(thAct);  // kolom aksi
+    cols.forEach((c, i) => hr.appendChild(mkTh(c, i + 1, aligns[i] || "")));
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      if (r.bl) tr.className = "bl";
+      const tdk = document.createElement("td"); tdk.className = "kw";
+      const sp = document.createElement("span"); sp.textContent = r.kw; tdk.appendChild(sp);
+      tr.appendChild(tdk);
+
+      const tda = document.createElement("td"); tda.className = "act";
+      const bc = document.createElement("button"); bc.className = "ic"; bc.textContent = "📋"; bc.title = "Salin keyword";
+      bc.onclick = () => copyText(r.kw, bc);
+      const ba = document.createElement("button"); ba.className = "ic" + (r.inl ? " ok" : "");
+      ba.textContent = r.inl ? "✅" : "📈";
+      ba.title = r.inl ? "Sudah ada di analisa Riwayat Satu Keyword (klik untuk keluarkan)" : "Masukkan ke analisa Riwayat Satu Keyword";
+      ba.onclick = () => send("streamlit:setComponentValue", {
+        value: {id: Date.now() + "-" + Math.random().toString(36).slice(2), action: "analyze", keyword: r.kw},
+        dataType: "json"
+      });
+      const bb = document.createElement("button"); bb.className = "ic" + (r.bl ? " on" : "");
+      bb.textContent = r.bl ? "↩️" : "🚫";
+      bb.title = r.bl ? "Keluarkan dari blacklist" : "Masukkan ke blacklist";
+      bb.onclick = () => send("streamlit:setComponentValue", {
+        value: {id: Date.now() + "-" + Math.random().toString(36).slice(2), action: "toggle", keyword: r.kw},
+        dataType: "json"
+      });
+      tda.appendChild(bc); tda.appendChild(ba); tda.appendChild(bb); tr.appendChild(tda);
+
+      (r.cells || []).forEach((c, i) => {
+        const td = document.createElement("td");
+        if ((aligns[i] || "") === "num") td.className = "num";
+        td.textContent = c.t;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    if (!rows.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "Tidak ada data."; wrap.appendChild(d); }
+
+    const h = Math.min(document.body.scrollHeight, (args.max_height || 380)) + 4;
+    send("streamlit:setFrameHeight", {height: h});
+  }
+
+  window.addEventListener("message", (e) => {
+    if (!e.data || e.data.type !== "streamlit:render") return;
+    applyTheme(e.data.theme);
+    render(e.data.args || {});
+  });
+  send("streamlit:componentReady", {apiVersion: 1});
+</script>
+</body>
+</html>
