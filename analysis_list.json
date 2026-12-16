@@ -24,6 +24,11 @@
    "kw": "kaos running",
    "on": true,
    "color": "#FFA15A"
+  },
+  {
+   "kw": "kaos running pria",
+   "on": true,
+   "color": "#19D3F3"
   }
  ]
 }
