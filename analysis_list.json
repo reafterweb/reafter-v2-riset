@@ -19,6 +19,11 @@
    "kw": "kaos couple keluarga",
    "on": true,
    "color": "#AB63FA"
+  },
+  {
+   "kw": "kaos running",
+   "on": true,
+   "color": "#FFA15A"
   }
  ]
 }
