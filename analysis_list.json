@@ -44,6 +44,11 @@
    "kw": "kaos band",
    "on": true,
    "color": "#FF97FF"
+  },
+  {
+   "kw": "kaos kucing",
+   "on": true,
+   "color": "#FECB52"
   }
  ]
 }
