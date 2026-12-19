@@ -39,6 +39,11 @@
    "kw": "kaos lari",
    "on": true,
    "color": "#B6E880"
+  },
+  {
+   "kw": "kaos band",
+   "on": true,
+   "color": "#FF97FF"
   }
  ]
 }
