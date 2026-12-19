@@ -29,6 +29,11 @@
    "kw": "kaos running pria",
    "on": true,
    "color": "#19D3F3"
+  },
+  {
+   "kw": "kaos gunung",
+   "on": true,
+   "color": "#FF6692"
   }
  ]
 }
