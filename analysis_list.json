@@ -34,6 +34,11 @@
    "kw": "kaos gunung",
    "on": true,
    "color": "#FF6692"
+  },
+  {
+   "kw": "kaos lari",
+   "on": true,
+   "color": "#B6E880"
   }
  ]
 }
