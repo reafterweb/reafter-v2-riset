@@ -54,6 +54,11 @@
    "kw": "kaos basket",
    "on": true,
    "color": "#b21919"
+  },
+  {
+   "kw": "kaos nba",
+   "on": true,
+   "color": "#2d4e9e"
   }
  ]
 }
