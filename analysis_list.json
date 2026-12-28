@@ -74,6 +74,11 @@
    "kw": "kaos american style",
    "on": true,
    "color": "#19b298"
+  },
+  {
+   "kw": "kaos jordan",
+   "on": true,
+   "color": "#9e6a2d"
   }
  ]
 }
