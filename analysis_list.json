@@ -49,6 +49,11 @@
    "kw": "kaos kucing",
    "on": true,
    "color": "#FECB52"
+  },
+  {
+   "kw": "kaos basket",
+   "on": true,
+   "color": "#b21919"
   }
  ]
 }
