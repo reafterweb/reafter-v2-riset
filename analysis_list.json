@@ -69,6 +69,11 @@
    "kw": "kaos chicago bulls",
    "on": true,
    "color": "#ce58c0"
+  },
+  {
+   "kw": "kaos american style",
+   "on": true,
+   "color": "#19b298"
   }
  ]
 }
