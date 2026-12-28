@@ -59,6 +59,11 @@
    "kw": "kaos nba",
    "on": true,
    "color": "#2d4e9e"
+  },
+  {
+   "kw": "kaos boston",
+   "on": true,
+   "color": "#a1e443"
   }
  ]
 }
