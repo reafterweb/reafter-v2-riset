@@ -64,6 +64,11 @@
    "kw": "kaos boston",
    "on": true,
    "color": "#a1e443"
+  },
+  {
+   "kw": "kaos chicago bulls",
+   "on": true,
+   "color": "#ce58c0"
   }
  ]
 }
